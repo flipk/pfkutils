@@ -134,6 +134,7 @@ class AppLauncher(tk.Tk):
                         'title': config.get(section, 'title', fallback=''),
                         'icon': config.get(section, 'icon', fallback=''),
                         'cmd': config.get(section, 'cmd', fallback=''),
+                        'hotkey': config.get(section, 'hotkey', fallback=''),
                         'startfile': config.get(section, 'startfile', fallback=''),
                     })
                 else:
@@ -195,6 +196,15 @@ class AppLauncher(tk.Tk):
                     widget.bind("<Leave>", lambda evt, f=item_frame: self.on_leave(f))
                     widget.bind("<Button-1>", lambda evt, cmd=app_info['cmd'], startfile=app_info['startfile']:
                                 self.launch_application(cmd, startfile))
+
+                hotkey = app_info['hotkey']
+                if len(hotkey) == 1:
+                    if hotkey[0].isalpha():
+                        # print(f"binding hotkey {hotkey} for app {app_info['title']}")
+                        self.bind(f"<Key-{hotkey[0]}>",
+                                  lambda evt, cmd=app_info['cmd'], startfile=app_info['startfile']:
+                                  self.launch_application(cmd, startfile))
+
             else:
                 item_frame.config(width=self.icon_size, height=self.icon_size)
                 
