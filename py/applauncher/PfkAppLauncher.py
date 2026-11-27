@@ -199,8 +199,8 @@ class AppLauncher(tk.Tk):
 
                 hotkey = app_info['hotkey']
                 if len(hotkey) == 1:
-                    if hotkey[0].isalpha():
-                        # print(f"binding hotkey {hotkey} for app {app_info['title']}")
+                    if hotkey[0].isalnum():
+                        print(f"binding hotkey {hotkey} for app {app_info['title']}")
                         self.bind(f"<Key-{hotkey[0]}>",
                                   lambda evt, cmd=app_info['cmd'], startfile=app_info['startfile']:
                                   self.launch_application(cmd, startfile))
