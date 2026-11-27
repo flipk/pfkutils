@@ -54,6 +54,10 @@ class AppLauncher(tk.Tk):
         self.clear_timer = None
         self.totp = None
 
+        # Hotkey tooltip state
+        self.hotkey_tooltip = None
+        self.hotkey_tooltip_frame = None
+
         if not self.load_configuration():
             self.destroy()
             return
@@ -190,20 +194,21 @@ class AppLauncher(tk.Tk):
                                        bg=item_frame.cget('bg'), fg=self.textcolor)
                 title_label.pack()
 
+                hotkey = app_info['hotkey']
+                if len(hotkey) == 1 and hotkey[0].isalnum():
+                    print(f"binding hotkey {hotkey} for app {app_info['title']}")
+                    self.bind(f"<Key-{hotkey[0]}>",
+                              lambda evt, cmd=app_info['cmd'], startfile=app_info['startfile']:
+                              self.launch_application(cmd, startfile))
+                else:
+                    hotkey = ''
+
                 widgets_to_bind = [item_frame, icon_label, title_label]
                 for widget in widgets_to_bind:
-                    widget.bind("<Enter>", lambda evt, f=item_frame: self.on_hover(f))
+                    widget.bind("<Enter>", lambda evt, f=item_frame, hk=hotkey: self.on_hover(f, hk))
                     widget.bind("<Leave>", lambda evt, f=item_frame: self.on_leave(f))
                     widget.bind("<Button-1>", lambda evt, cmd=app_info['cmd'], startfile=app_info['startfile']:
                                 self.launch_application(cmd, startfile))
-
-                hotkey = app_info['hotkey']
-                if len(hotkey) == 1:
-                    if hotkey[0].isalnum():
-                        print(f"binding hotkey {hotkey} for app {app_info['title']}")
-                        self.bind(f"<Key-{hotkey[0]}>",
-                                  lambda evt, cmd=app_info['cmd'], startfile=app_info['startfile']:
-                                  self.launch_application(cmd, startfile))
 
             else:
                 item_frame.config(width=self.icon_size, height=self.icon_size)
@@ -216,18 +221,45 @@ class AppLauncher(tk.Tk):
             label.config(text=current_time)
         self.after(1000, self.update_time_labels)
 
-    def on_hover(self, frame):
+    def on_hover(self, frame, hotkey=''):
         frame.config(bg=self.highlight_color)
         for widget in frame.winfo_children():
             widget.config(bg=self.highlight_color)
+        if hotkey:
+            self.show_hotkey_tooltip(frame, hotkey)
+        else:
+            self.hide_hotkey_tooltip()
 
     def on_leave(self, frame):
         original_color = self.cget('bg')
         frame.config(bg=original_color)
         for widget in frame.winfo_children():
             widget.config(bg=original_color)
+        self.hide_hotkey_tooltip()
+
+    def show_hotkey_tooltip(self, frame, hotkey):
+        if self.hotkey_tooltip and self.hotkey_tooltip_frame == frame:
+            return
+        self.hide_hotkey_tooltip()
+        x = frame.winfo_rootx() + frame.winfo_width() // 2
+        y = frame.winfo_rooty() + frame.winfo_height() + 2
+        self.hotkey_tooltip = tk.Toplevel(self)
+        self.hotkey_tooltip.wm_overrideredirect(True)
+        self.hotkey_tooltip.wm_geometry(f"+{x}+{y}")
+        label = tk.Label(self.hotkey_tooltip, text=f"Hotkey: {hotkey}",
+                         bg="#333333", fg="white", relief="solid",
+                         borderwidth=1, padx=4, pady=2)
+        label.pack()
+        self.hotkey_tooltip_frame = frame
+
+    def hide_hotkey_tooltip(self):
+        if self.hotkey_tooltip:
+            self.hotkey_tooltip.destroy()
+            self.hotkey_tooltip = None
+            self.hotkey_tooltip_frame = None
 
     def launch_application(self, command_line, startfile):
+        self.hide_hotkey_tooltip()
         if command_line == "LOWER":
             self.lower()
             return
