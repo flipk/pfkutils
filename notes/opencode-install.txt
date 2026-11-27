@@ -1,4 +1,6 @@
 
+================== opencode ==================
+
 do not use the RPM from the website
 
 cd ~/pfk/
@@ -8,3 +10,195 @@ ln -s ../node_modules/.bin/opencode
 
 cd ~/pfk/
 npm update @opencode/cli
+
+====================== uv ======================
+
+fedora:  dnf install uv
+ubuntu:  ?
+
+PATH=<your home directory>/.local/bin:$PATH
+
+====================== brew ======================
+
+sudo dnf group install development-tools
+sudo dnf install procps-ng curl file git
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+PATH=/home/linuxbrew/.linuxbrew/bin:$PATH
+
+================== ollama + openwebui ==================
+
+
+docker pull ollama/ollama:latest
+docker pull ghcr.io/open-webui/open-webui:latest
+update container IDs in start.sh
+run start.sh
+browser to 127.0.0.1:8080
+  username: admin@example.com
+  password: admin
+  username: pfk@pfk.org
+  password: pfk
+
+mistral:?
+llama3.1:?
+gemma3:?
+gemma4:26b
+qwen3.8:27b
+
+-- for chunkhound --
+qwen3-embedding:8b
+qwen3-embedding:0.6b
+
+================== llama.cpp ==================
+
+brew install llama.cpp
+
+================== qwen3-reranker ==================
+
+llama-server \
+  -hf Voodisss/Qwen3-Reranker-4B-GGUF-llama_cpp:Q4_K_M \
+  --host 127.0.0.1 \
+  --port 8012 \
+  --reranking \
+  --pooling rank \
+  --embedding \
+  --alias qwen3-reranker-4b
+
+================== chunkhound ==================
+
+uv tool install chunkhound
+
+  - This snippet globally disables HTTP connection pooling
+    (keep-alive) for aiohttp inside chunkhound's Python
+    environment so that every HTTP request opens a fresh
+    TCP connection and closes it immediately afterward.
+  - avoids this error:
+      RuntimeError: Event loop is closed
+  - NOTE you have to reapply this any time you
+    'uv tool upgrade chunkhound'.
+
+cat <<'EOF' > $HOME/.local/share/uv/tools/chunkhound/lib64/python3.13/site-packages/sitecustomize.py
+import aiohttp
+
+_orig_init = aiohttp.TCPConnector.__init__
+
+def _no_keepalive_init(self, *args, **kwargs):
+    kwargs["force_close"] = True
+    _orig_init(self, *args, **kwargs)
+
+aiohttp.TCPConnector.__init__ = _no_keepalive_init
+EOF
+
+$HOME/.local/share/uv/tools/chunkhound/bin/python -c "
+import asyncio, aiohttp
+async def main():
+    async with aiohttp.TCPConnector() as c:
+        print('force_close:', c.force_close)
+asyncio.run(main())
+"
+it should print "force_close: True"
+
+
+ .chunkhound.json :
+{
+  "embedding": {
+    "provider": "openai",
+    "model": "qwen3-embedding:0.6b",
+    "base_url": "http://localhost:11434/v1",
+    "rerank_model": "qwen3-reranker-4b",
+    "rerank_url": "http://127.0.0.1:8012/v1/rerank",
+    "rerank_format": "cohere"
+  },
+  "llm": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash",
+    "utility_model": "gemini-3.8-flash",
+    "synthesis_model": "gemini-4-argon",
+    "api_key": "<your API key>",
+    "max_completion_tokens": 32768,
+    "gemini_thinking_level": "low",
+    "thinking_level": "low",
+    "timeout": 180
+  },
+  "research": {
+    "max_exploration_files": 1
+  }
+}
+
+# not    "model": "qwen3-embedding:8b",
+
+
+test :
+
+curl -s "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"contents":[{"parts":[{"text":"ping"}]}]}'
+  
+
+
+================== opencode.json ==================
+
+# NOTE : replace $HOME
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "ChunkHound": {
+        "type": "local",
+        "command": [
+          "$HOME/.local/bin/chunkhound",
+          "mcp"
+        ]
+      }
+    }
+  }
+}
+
+================== chunkhound rules for AGENTS.md ==================
+
+## Codebase Discovery & Research (ChunkHound MCP)
+
+You have access to the **ChunkHound MCP server** (`code_research` and
+`search`), backed by a semantic embedding index, a reranker, and
+Tree-sitter AST chunking across this repository (TypeScript, Python,
+and demo code).
+
+**Always prefer ChunkHound over iterative `grep` / `glob` /
+  `read_file` exploration loops.**
+
+### 1. Mandatory `code_research` Before Non-Trivial Changes
+
+Before implementing features, refactoring, debugging cross-file
+issues, or modifying shared schemas/APIs, you MUST call ChunkHound's
+`code_research` tool first to map the architecture and gather
+`file:line` citations.
+
+* **Trigger `code_research` when:**
+  * Changes touch 2 or more files, or cross the TypeScript ↔ Python
+    boundary.
+  * You need to understand how an existing pattern, middleware, state
+    flow, or utility is implemented before writing new code (do not
+    duplicate existing helpers).
+  * You are diagnosing a bug or tracing a stack trace through multiple
+    modules.  * **Do NOT** manually read 5+ files trying to piece
+    together architecture when a single `code_research` call will
+    return a synthesized, cited map.
+
+### 2. Prefer ChunkHound `search` Over Built-in `grep`
+
+* Use ChunkHound's **`search`** tool (which combines semantic + regex
+  search with reranking) as your primary lookup tool whenever locating
+  implementations, concepts, endpoints, or symbols—especially when
+  exact naming (`camelCase` vs. `snake_case`) is uncertain.
+* Use built-in `grep` **only** for exact, known literal string matches
+  within a single known file or narrow directory (e.g., finding a
+  specific error message string or config key).
+
+### 3. Production Code vs. Demo Code Hygiene
+
+* This repository contains demo/example scripts alongside production
+  TypeScript and Python code.
+* When planning production edits or searching for canonical
+  implementations, explicitly scope your ChunkHound queries to exclude
+  demo/example paths unless the user specifically asks to inspect or
+  update the demos.
