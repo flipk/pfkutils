@@ -1,0 +1,38 @@
+
+================= Fedora =================
+
+sudo dnf install dotnet-sdk-10.0
+dotnet tool install -g ilspycmd
+
+================= UBUNTU 22 =================
+
+# you have to force the version to make it work
+sudo apt install dotnet-host-8.0 dotnet-sdk-8.0
+dotnet tool install -g ilspycmd --version 9.1.0.7988
+
+================= Using ilspy =================
+
+ilspycmd -p -o module_source moduleDLL.dll
+
+--> it will complain you're not using the newest version.
+    just say 'fuck you' (it must be out loud) and ignore it.
+
+wtf is razor / blazor?
+
+==============OLD AND SUCKS==============
+
+Ubuntu 22 has dotnet 8.0 as its newest, which is too old.
+Install a newer dotnet.  Note the default is 9.0 which is also too old,
+so force it to install 10.0
+
+curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 10.0
+
+export DOTNET_ROOT=$HOME/.dotnet
+export PATH=$HOME/.dotnet:$HOME/.dotnet/tools:$PATH
+
+dotnet --version
+--> 10.0.404
+
+Now install ilspycmd, but 11.x is too new for UB22
+so force an older ilspycmd 9.1.x so it works on the GLIBC version.
+and it still doesn't work.
