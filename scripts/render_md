@@ -1,6 +1,7 @@
 #!/bin/bash
 
 possible_pythons=(
+    $HOME/pfk/$PFKARCH/venv/bin/python3
     /bin/python3
     /usr/bin/python3
     /usr/local/bin/python3
@@ -15,4 +16,4 @@ done
 unset VIRTUAL_ENV
 unset PYTHON_PATH
 
-exec $py ${HOME}/proj/pfkutils/py/prog/render_md.py $*
+exec $py ${HOME}/pfk/bin/render_md.py $*

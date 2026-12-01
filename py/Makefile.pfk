@@ -9,6 +9,7 @@ PYTOOLS_SIMPLE = \
 	find_honeypot_prefixes.py \
 	opencode_session_list.py \
 	opencode_session_render.py \
+	render_md.py \
 	git-verret \
 	dit
 
