@@ -20,6 +20,7 @@ from datetime import datetime
 
 try:
     from markdown_it import MarkdownIt
+    from mdit_py_plugins.anchors import anchors_plugin
     from mdit_py_plugins.dollarmath import dollarmath_plugin
     from latex2mathml.converter import convert as tex2mml
 except ImportError:
@@ -52,10 +53,18 @@ def math_renderer(content, options):
         return f"<code>{delimiter}{escaped}{delimiter}</code>"
 
 
-md = MarkdownIt("gfm-like").use(
-    dollarmath_plugin,
-    double_inline=True,
-    renderer=math_renderer
+md = (
+    MarkdownIt("gfm-like")
+    .use(
+        dollarmath_plugin,
+        double_inline=True,
+        renderer=math_renderer
+    )
+    .use(
+        anchors_plugin,
+        min_level=1,
+        max_level=6
+    )
 )
 md.linkify.set({"fuzzy_link": False})
 

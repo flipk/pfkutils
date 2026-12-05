@@ -5,6 +5,7 @@ import re
 import sys
 try:
     from markdown_it import MarkdownIt
+    from mdit_py_plugins.anchors import anchors_plugin
     from mdit_py_plugins.dollarmath import dollarmath_plugin
     from latex2mathml.converter import convert as tex2mml
 except ImportError:
@@ -39,10 +40,18 @@ def convert(input_file, output_file):
     with open(input_file, "r", encoding="utf-8") as f_input:
         temp_md = f_input.read()
 
-    md = MarkdownIt("gfm-like").use(
-        dollarmath_plugin,
-        double_inline=True,
-        renderer=math_renderer
+    md = (
+        MarkdownIt("gfm-like")
+        .use(
+            dollarmath_plugin,
+            double_inline=True,
+            renderer=math_renderer
+        )
+        .use(
+            anchors_plugin,
+            min_level=1,
+            max_level=6
+        )
     )
     md.linkify.set({"fuzzy_link": False})
     # md = MarkdownIt().enable("table")
