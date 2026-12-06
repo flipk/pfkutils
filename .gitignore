@@ -11,3 +11,6 @@ cscope.out
 .pfk_environ
 *.orig
 /AGENTS-md-readme.html
+opencode.json
+.kerchunk
+.kerchunkignore
