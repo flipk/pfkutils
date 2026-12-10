@@ -127,6 +127,7 @@ nEnter c-mode-tabwidth value (4 or 8):")
 )))
 
 (add-hook 'shell-mode-hook 'add-mode-line-dirtrack)
+(add-hook 'markdown-mode-hook #'visual-line-mode)
 
 (add-to-list 'auto-mode-alist '("\\.scss\\'" . css-mode))
 (add-to-list 'auto-mode-alist '("\\.h\\'" . c++-mode))
@@ -138,6 +139,7 @@ nEnter c-mode-tabwidth value (4 or 8):")
   (local-set-key "\C-u" 'fix-verilog-buffer-my-way))
 
 (add-hook 'verilog-mode-hook 'set-verilog-mode-thingies)
+(add-hook 'markdown-mode-hook #'visual-line-mode)
 
 (add-hook 'sh-set-shell-hook 'set-sh-mode-thingies)
 (defun set-sh-mode-thingies () "setup for sh mode"
