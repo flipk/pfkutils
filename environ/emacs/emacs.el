@@ -165,8 +165,18 @@ nEnter c-mode-tabwidth value (4 or 8):")
      (set-frame-font pfk-big-font)
      (setq pfk-make-big-flag t))))
 
+(defun my/unfill-region (beg end)
+  "Unwrap hard line breaks in the region from BEG to END into single lines."
+  (interactive "r")
+  (let ((fill-column most-positive-fixnum))
+    (fill-region beg end)))
+
+;; NOTE the '#' prefix tells it "this is a function name,
+;;      throw an error if the function name doesn't exist".
+
 (global-set-key [f3]  'my-make-big)
 (global-set-key [f2]  'fill-region)
+(global-set-key (kbd "<S-f2>") #'my/unfill-region)
 (global-set-key [f6]  'eval-last-sexp)
 (global-set-key [f9]  'make-frame)
 (global-set-key [f10] 'delete-frame)
