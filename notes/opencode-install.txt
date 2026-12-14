@@ -11,6 +11,148 @@ ln -s ../node_modules/.bin/opencode
 cd ~/pfk/
 npm update @opencode/cli
 
+====================== debug ======================
+
+% opencode debug config
+
+ ~/.config/opencode/:
+    AGENTS.md global for all projects
+    opencode.json (below) global config (models etc)
+
+====================== tofu boxes ======================
+
+to prevent tofu boxes:
+sudo dnf install google-noto-sans-symbols-2-fonts dejavu-sans-mono-fonts
+
+Active / trailing blocks: ■ (U+25A0, Black Square)
+Inactive / resting dots: ⬝ (U+2B1D, Black Very Small Square)
+2×3 box grid: Braille Patterns spinner (U+2800–U+28FF)
+
+fc-list :charset=2b1d 
+If needed:
+URxvt.font: xft:YourMainFont:size=11, xft:Noto Sans Symbols 2:size=11 
+
+test:
+printf '\u2b1d\u2b1d\u25a0\u25a0\n'
+printf '\u280b\u2819\u2839\u2838\u283c\u2834\u2826\u2827\u2807\u280f\n'
+
+====================== opencode.json ======================
+
+global opencode.json:
+
+{
+    "$schema": "https://opencode.ai/config.json",
+    "provider": {
+        "ollama": {
+            "npm": "@ai-sdk/openai-compatible",
+            "name": "Ollama",
+            "options": {
+                "baseURL": "http://127.0.0.1:11434/v1"
+            },
+            "models": {
+                "qwen3.8:27b": {
+                    "name": "qwen3.8:27b",
+                    "tools": true,
+                    "limit": {
+                        "context": 32768,
+                        "output": 8192
+                    }
+                },
+                "mistral-nemo:latest": {
+                    "name": "mistral-nemo:latest",
+                    "tools": true,
+                    "limit": {
+			// this doesn't seem right
+                        "context": 128000,
+                        "output": 8192
+                    }
+                },
+                "gemma4:26b": {
+                    "name": "gemma4:26b",
+                    "tools": true,
+                    "limit": {
+                        "context": 32768,
+                        "output": 8192
+                    }
+                },
+                "llama3.1:8b": {
+                    "name": "llama3.1:8b",
+                    "tools": true,
+                    "limit": {
+                        "context": 32768,
+                        "output": 8192
+                    }
+                },
+                "mistral:7b": {
+                    "name": "mistral:7b",
+                    "tools": true,
+                    "limit": {
+                        "context": 32768,
+                        "output": 8192
+                    }
+                }
+            }
+	},
+	"vllm": {
+	    "models": {
+		"llm-name": {
+		    "name": "put the real name here",
+		    // some models can be turned off.
+		    "reasoning": true,
+		    // ensuring reasoning is in the history helps it
+		    // learn from its own mistakes in past turns.
+		    "interleaved": { "field": "reasoning_content" },
+		    "variants": {
+			"low"   : { "reasoningEffort": "low"    },
+			"medium": { "reasoningEffort": "medium" },
+			"high"  : { "reasoningEffort": "high"   },
+			// some models have more settings, like
+			// reflection-beam...
+			"xhigh" : { "reasoningEffort": "xhigh"  },
+			"max"   : { "reasoningEffort": "max"    }
+		    },
+		    "options": {
+			// these depend very much on the model;
+			// e.g. nemotron3-ultra likes 1.0 and 0.95;
+			// but  reflection-beam likes 0.7 and 0.99;
+			// and i like beam with 0.4 or 0.5.
+			"temperature": 0.7,
+			"top_p": 0.99
+		    },
+		    "limit": {
+			// for models that can't figure it out on their own
+			// "context": 32768, "output": 8192
+			"context": 400000, "output": 48000
+		    }
+		}
+	    }
+	}
+    },
+    "permission": {
+        "edit": "allow",
+        "write": "allow",
+        "bash": {
+            "*": "ask",
+            "ls *": "allow"
+        }
+    }
+}
+
+project level opencode.json:
+
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "kerchunk": {
+      "type": "local",
+      "command": ["/home/flipk/proj/kerchunk/venv/bin/kerchunk"],
+      "environment": {
+        "KERCHUNK_PROFILE": "home"
+      }
+    }
+  }
+}
+
 ====================== uv ======================
 
 fedora:  dnf install uv

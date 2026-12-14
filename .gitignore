@@ -14,3 +14,4 @@ cscope.out
 opencode.json
 .kerchunk
 .kerchunkignore
+kerchunk.toml
